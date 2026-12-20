@@ -1,0 +1,9 @@
+services:
+  capi:
+    build: .
+    container_name: capi-server
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env

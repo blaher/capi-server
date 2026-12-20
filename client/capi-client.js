@@ -8,16 +8,16 @@ function getQueryParam(param) {
 }
 
 function trackConversion(eventName, eventId = crypto.randomUUID(), customData = {}, userData = {}) {
-const metaStandard = ['PageView', 'ViewContent', 'Search', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'AddPaymentInfo', 'Purchase', 'Lead', 'CompleteRegistration'];
+  const metaStandard = ['PageView', 'ViewContent', 'Search', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'AddPaymentInfo', 'Purchase', 'Lead', 'CompleteRegistration'];
   const redditStandard = ['PageVisit', 'ViewContent', 'Search', 'AddToCart', 'AddToWishlist', 'Purchase', 'Lead', 'SignUp'];
 
-  // Meta Pixel deduplication
+  // 1. Meta Pixel deduplication
   if (typeof fbq === 'function') {
     const method = metaStandard.includes(eventName) ? 'track' : 'trackCustom';
     fbq(method, eventName, customData, { eventID: eventId });
   }
 
-  // Reddit Pixel deduplication
+  // 2. Reddit Pixel deduplication
   if (typeof rdt === 'function') {
     if (redditStandard.includes(eventName)) {
       rdt('track', eventName, { ...customData, conversionId: eventId });
@@ -26,15 +26,7 @@ const metaStandard = ['PageView', 'ViewContent', 'Search', 'AddToCart', 'AddToWi
     }
   }
 
-  // 1. Fire browser pixels with the shared eventId for deduplication
-  if (typeof fbq === 'function') {
-    fbq('track', eventName, customData, { eventID: eventId });
-  }
-  if (typeof rdt === 'function') {
-    rdt('track', eventName, { ...customData, conversionId: eventId });
-  }
-
-  // 2. Send matching event to your CAPI server
+  // 3. Send matching event to your CAPI server
   fetch('https://capi.benjaminjyoung.com/event', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -58,3 +50,4 @@ const metaStandard = ['PageView', 'ViewContent', 'Search', 'AddToCart', 'AddToWi
 
 // Example usage:
 // trackConversion('Lead', 'evt_12345', { currency: 'USD', value: 0 }, { email: 'collector@example.com' });
+// trackConversion('DownloadedFramingGuide');

@@ -16,6 +16,10 @@ const hashSHA256 = (value) => {
   return crypto.createHash('sha256').update(String(value).trim().toLowerCase()).digest('hex');
 };
 
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
 app.post('/event', async (req, res) => {
   const {
     event_name,
@@ -57,7 +61,7 @@ async function sendToMeta({ event_name, event_id, eventTimeSeconds, event_source
     data: [{
       event_name,
       event_time: eventTimeSeconds,
-      event_id, // Deduplicates against browser fbq('track', ..., { eventID })
+      event_id, // Deduplicates against browser fbq('track'/'trackCustom', ..., { eventID })
       event_source_url,
       action_source: 'website',
       user_data: {
@@ -150,13 +154,11 @@ async function sendToGoogle({ event_name, event_id, user_data, custom_data }) {
   return { ok: res.ok, status: res.status };
 }
 
-// 4. MICROSOFT ADVERTISING (OFFLINE CONVERSIONS STUB)
+// 4. MICROSOFT ADVERTISING (OFFLINE CONVERSIONS)
 async function sendToMicrosoft({ event_name, eventTimeISO, user_data, custom_data }) {
   if (!process.env.MS_ACCESS_TOKEN || !process.env.MS_DEV_TOKEN) return 'skipped: missing credentials';
   if (!user_data.msclkid && !user_data.email) return 'skipped: requires msclkid or email';
 
-  // Microsoft requires a SOAP or JSON call to CampaignManagementService ApplyOfflineConversions
-  // using ConversionName, ConversionTime (UTC), MicrosoftClickId, HashedEmailAddress, ConversionValue
   const payload = {
     OfflineConversions: [{
       ConversionName: event_name,
@@ -168,7 +170,6 @@ async function sendToMicrosoft({ event_name, eventTimeISO, user_data, custom_dat
     }]
   };
 
-  // Note: Ensure your Microsoft OAuth access token is refreshed periodically
   const res = await fetch('https://campaign.api.bingads.microsoft.com/CampaignManagement/v13/OfflineConversions/Apply', {
     method: 'POST',
     headers: {
