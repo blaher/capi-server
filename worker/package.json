@@ -1,0 +1,14 @@
+{
+  "name": "capi-worker-benjaminjyoung",
+  "version": "1.0.0",
+  "description": "Zero-dependency Cloudflare Worker CAPI relay for benjaminjyoung.com (Meta, Reddit, GA4, Microsoft Ads)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

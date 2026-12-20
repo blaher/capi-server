@@ -1,0 +1,8 @@
+name = "capi-benjaminjyoung"
+main = "src/worker.js"
+compatibility_date = "2026-12-19"
+
+# Optional: Uncomment once your zone is active on Cloudflare DNS
+# routes = [
+#   { pattern = "capi.benjaminjyoung.com", custom_domain = true }
+# ]
