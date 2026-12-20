@@ -8,6 +8,24 @@ function getQueryParam(param) {
 }
 
 function trackConversion(eventName, eventId = crypto.randomUUID(), customData = {}, userData = {}) {
+const metaStandard = ['PageView', 'ViewContent', 'Search', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'AddPaymentInfo', 'Purchase', 'Lead', 'CompleteRegistration'];
+  const redditStandard = ['PageVisit', 'ViewContent', 'Search', 'AddToCart', 'AddToWishlist', 'Purchase', 'Lead', 'SignUp'];
+
+  // Meta Pixel deduplication
+  if (typeof fbq === 'function') {
+    const method = metaStandard.includes(eventName) ? 'track' : 'trackCustom';
+    fbq(method, eventName, customData, { eventID: eventId });
+  }
+
+  // Reddit Pixel deduplication
+  if (typeof rdt === 'function') {
+    if (redditStandard.includes(eventName)) {
+      rdt('track', eventName, { ...customData, conversionId: eventId });
+    } else {
+      rdt('track', 'Custom', { customEventName: eventName, ...customData, conversionId: eventId });
+    }
+  }
+
   // 1. Fire browser pixels with the shared eventId for deduplication
   if (typeof fbq === 'function') {
     fbq('track', eventName, customData, { eventID: eventId });
